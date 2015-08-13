@@ -6,3 +6,8 @@
 * if a document from different index need to be referred inside another index, then refer it by MD5 hash
 * for strong consistency , check if all shards allocated after creating an index (using health stats api call)
 * check if a document exists using HEADS  - curl -XHEAD -i 'localhost:9200/crunchbase/person/1'
+* after heavy indexing of initial data load , consider explicit merge call : curl -XPOST ‘localhost:9200/crunchbase/_optimize?max_num_segments=2’
+* remember how text analysis works in ES : process query prior search (jumped to jump) , drops stop words , lowercases all tokens, reduce to stems, considers synonyms.
+* use analyzers to adapt search behavior to user behavior (domain terminology)
+* set dynamic to strict to prevent unmapped data
+* 
