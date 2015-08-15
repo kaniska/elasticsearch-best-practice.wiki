@@ -4,6 +4,15 @@
 * for write-heavy operation, increase the threadpool size in elasticsearch.yml
 * assign half of RAM to ES process
 * use CMS COllector and Young Gen = min(500M*num_cores, 1/4*heap_size)
+* ES_HEAP_SIZE = min(0.5*max_mem,30GB) , FILE_SYSTEM_CACHE=0.5*max_mem
+* bootstrap.mlockall = true (so that process doesn't swap) , ulimit -l unlimited
+* file descriptor limit should be set as per limitations constrained in /etc/security/limits.conf
+** monitor current open file descriptors : curl ‘localhost:9200/_nodes/stats/process,jvm'  
+* for 503 status code (rejection of requests) increase threadpool buffer size
+** curl 'localhost:9200/_nodes/thread_pool' , curl ‘localhost:9200/_nodes/stats/thread_pool'
+** curl ‘localhost:9200/test_index/_stats/search,indexing
+* detect excessive sockets creation
+** if total_opened connections keep increasings then client not using persistent connections
 * for write-heavy loads disable refresh.interval and reduce replication factor , increase #shards
 * queue to regulate high indexing load 
 * set high file descriptors but monitor open file descriptors
@@ -16,7 +25,25 @@
 * use analyzers to adapt search behavior to user behavior (domain terminology)
 * set dynamic to strict to prevent unmapped data
 * monitor centralized events using watches
-* zone aware replication survives zone outages
+* zone aware replication survives zone outages (force during shard allocation)
+* for N nodes cluster set discovery.zen.minimum_master_nodes = N-1
 * for aws deployments [automate the process of node discovery , tracking , scheduled backup, restore , upgrade using Raigad](https://speakerdeck.com/elastic/arrestful-development-how-netflix-uses-elasticsearch-to-better-understand-their-data)
 * use sensu remediation or monet service to restart process when certain issues take place
-* 
+* use direct COUNT on a well-defined QUERY to avoid internal priority queue for sorting documents
+* curl -XGET 'localhost:9200/_search?search_type=scan&scroll=10m&size=50' -d '{  "query" : {  "match_all" : {}  } }'
+** scan is highly optimized by lucene 
+** when finished scanning we should explicitly close the scroll
+* powerful query boosting :  
+  {"multi_match” : {     "fields" : [ “title^5", "body" ],     "query" : "world war"   } }
+* remember : core filters (term, terms, range) implementations already use a BitSet as their internal representation, caching them is cheap.  [ indices.cache.filter.size ]
+** one can use Warmer API to warm up the cache (register Queries with Warmer index)
+{"filtered" : {"query" : {"match" : { "text" : "iphone android"}},     
+ "filter" : {{"term" : { "age" : 25 }}}}}
+* suggestions is a cool feature 
+curl -XGET 'localhost:9200/stackoverflow/_suggest' -d '{"suggest" : {"title_suggestions" : {"text" : "age of war",       "term" : {"field" : "title","suggest_mode" : "always", "size" : 2}}}}'
+* apply function_score to calculate the boost using custom logic
+* great search optimization : search on limited shards using routing (otherwise all shards will be hit) 
+curl -XPOST localhost:9200/sales/_search?routing=honda,toyota -d '{   "query" : { .. } }
+* control index management operations using action.destructive_requires_name setting
+* take backup of data : curl -XPUT 'localhost:9200/_snapshot/daily_backup/backup1?wait_for_completion=true' -d '{ "indices" : "+sample_*,-sample_2" }'
+* number of shards is fixed per index = num_of_shards * max_shard_size
