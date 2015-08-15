@@ -47,3 +47,7 @@ curl -XPOST localhost:9200/sales/_search?routing=honda,toyota -d '{   "query" : 
 * control index management operations using action.destructive_requires_name setting
 * take backup of data : curl -XPUT 'localhost:9200/_snapshot/daily_backup/backup1?wait_for_completion=true' -d '{ "indices" : "+sample_*,-sample_2" }'
 * number of shards is fixed per index = num_of_shards * max_shard_size
+* rolling upgrade tips : 
+** use ES 1.7 so that we don't need to disable the shards.
+> backup before upgrade
+> disable backup during the upgrade 
