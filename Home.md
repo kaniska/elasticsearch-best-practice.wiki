@@ -72,7 +72,7 @@ curl -XPOST localhost:9200/sales/_search?routing=honda,toyota -d '{   "query" : 
 > gateway :  recover_after_time : 5m , expected_data_nodes: 2
 don't let elastic search recover all the data immediately , rather tell it to wait for 5 mins after first node is up, but once there are 2 nodes in the cluster , recovery will start immediately .
 > in case fast bootstrapping , throw no of machines (shards) to index 30 days worth of data in 1 hour
+> check node health :  https://www.elastic.co/guide/en/elasticsearch/reference/1.6/cluster-nodes-stats.html
 
-
-Ref : http://event.on24.com/eventRegistration/console/EventConsoleNG.jsp?uimode=nextgeneration&eventid=1002225&sessionid=1&username=&partnerref=&format=fhaudio&mobile=false&flashsupportedmobiledevice=false&helpcenter=false&key=8B864E5C4F207C71F046E70759A64A42&text_language_id=en&playerwidth=1280&playerheight=800&overwritelobby=y&eventuserid=123210384&contenttype=A&mediametricsessionid=97447417&mediametricid=1501529&usercd=123210384&mode=launch#
-> 
+Ref : Microsoft ELasticSearch Presentation 
+> http://event.on24.com/eventRegistration/console/EventConsoleNG.jsp?uimode=nextgeneration&eventid=1002225&sessionid=1&username=&partnerref=&format=fhaudio&mobile=false&flashsupportedmobiledevice=false&helpcenter=false&key=8B864E5C4F207C71F046E70759A64A42&text_language_id=en&playerwidth=1280&playerheight=800&overwritelobby=y&eventuserid=123210384&contenttype=A&mediametricsessionid=97447417&mediametricid=1501529&usercd=123210384&mode=launch# 
