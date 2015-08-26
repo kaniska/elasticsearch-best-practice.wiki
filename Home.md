@@ -8,9 +8,9 @@
 * remember how text analysis works in ES : process query prior search (jumped to jump) , drops stop words , lowercases all tokens, reduce to stems, considers synonyms.
 * use analyzers to adapt search behavior to user behavior (domain terminology)
 * set dynamic to strict to prevent unmapped data
-Significant Term Aggregation takes lots of memory
-> take out data and run through N-Gram Bloom Filter (probabilistic model to find if we have seen an item with high confidence)
-> then perform significant term matching
+* Significant Term Aggregation takes lots of memory
+** take out data and run through N-Gram Bloom Filter (probabilistic model to find if we have seen an item with high confidence)
+** then perform significant term matching
 * use direct COUNT on a well-defined QUERY to avoid internal priority queue for sorting documents
 * curl -XGET 'localhost:9200/_search?search_type=scan&scroll=10m&size=50' -d '{  "query" : {  "match_all" : {}  } }'
 ** scan is highly optimized by lucene 
@@ -26,14 +26,14 @@ curl -XGET 'localhost:9200/stackoverflow/_suggest' -d '{"suggest" : {"title_sugg
 * apply function_score to calculate the boost using custom logic
 * great search optimization : search on limited shards using routing (otherwise all shards will be hit) 
 curl -XPOST localhost:9200/sales/_search?routing=honda,toyota -d '{   "query" : { .. } }
-> index only searchable fields {.. "index": "no" ... } and rest just store , don't index
-> analyze only required fields
-> save time by specifying which fields don't need to be considered while calculating score ("norms" : {"enabled" : false} )
-> "doc_value" : true  -> will store fields in disk to avoid potential OOM  (at the cost of 10% + latency for agg queries on field data, which is Ok in most cases)
-> for range filters, round up the result to highest granularity ( gte : now - 1d / d ) -> leverages caches
-> numeric data should be integer or short unless long values
-> Use BOOL filters instead of (And/Or) and move heavy filters towards the end
-> Keep cold segments warm before indexing
+* index only searchable fields {.. "index": "no" ... } and rest just store , don't index
+* analyze only required fields
+* save time by specifying which fields don't need to be considered while calculating score ("norms" : {"enabled" : false} )
+* "doc_value" : true  -> will store fields in disk to avoid potential OOM  (at the cost of 10% + latency for agg queries on field data, which is Ok in most cases)
+* for range filters, round up the result to highest granularity ( gte : now - 1d / d ) -> leverages caches
+* numeric data should be integer or short unless long values
+* Use BOOL filters instead of (And/Or) and move heavy filters towards the end
+* Keep cold segments warm before indexing
 
 ### Cluster Stability Settings :
 * dedicated search nodes (configure a set of nodes as simple client nodes)
@@ -63,16 +63,16 @@ curl -XPOST localhost:9200/sales/_search?routing=honda,toyota -d '{   "query" : 
 * number of shards is fixed per index = num_of_shards * max_shard_size
 * rolling upgrade tips : 
 ** use ES 1.7 so that we don't need to disable the shards.
-> take backup before upgrade
-> disable backup during the upgrade 
-> dedicated master node (should not perform Indexing)
-> if we have N active indexes, then N shards per Index (shard size should be < 50 GB) and 1 replica (more replicas slower indexing)
-> ES may be down anytime due to high cpu usage, high memory usage , so be mindful of all types of optimizations
-> discovery.zen.minimum_master_nodes = N/2 + 1 where N is no of nodes
-> gateway :  recover_after_time : 5m , expected_data_nodes: 2
+** take backup before upgrade
+** disable backup during the upgrade 
+* dedicated master node (should not perform Indexing)
+* if we have N active indexes, then N shards per Index (shard size should be < 50 GB) and 1 replica (more replicas slower indexing)
+* ES may be down anytime due to high cpu usage, high memory usage , so be mindful of all types of optimizations
+* discovery.zen.minimum_master_nodes = N/2 + 1 where N is no of nodes
+* gateway :  recover_after_time : 5m , expected_data_nodes: 2
 don't let elastic search recover all the data immediately , rather tell it to wait for 5 mins after first node is up, but once there are 2 nodes in the cluster , recovery will start immediately .
-> in case fast bootstrapping , throw no of machines (shards) to index 30 days worth of data in 1 hour
-> check node health :  https://www.elastic.co/guide/en/elasticsearch/reference/1.6/cluster-nodes-stats.html
+* in case fast bootstrapping , throw no of machines (shards) to index 30 days worth of data in 1 hour
+* check node health :  https://www.elastic.co/guide/en/elasticsearch/reference/1.6/cluster-nodes-stats.html
 
 Ref : Microsoft ELasticSearch Presentation 
 > http://event.on24.com/eventRegistration/console/EventConsoleNG.jsp?uimode=nextgeneration&eventid=1002225&sessionid=1&username=&partnerref=&format=fhaudio&mobile=false&flashsupportedmobiledevice=false&helpcenter=false&key=8B864E5C4F207C71F046E70759A64A42&text_language_id=en&playerwidth=1280&playerheight=800&overwritelobby=y&eventuserid=123210384&contenttype=A&mediametricsessionid=97447417&mediametricid=1501529&usercd=123210384&mode=launch# 
